@@ -1,0 +1,38 @@
+    1  ip a
+    2  nmcli con show
+    3  sudo nmcli con mod enp0s1 ipv4.addresses 192.168.1.100/24
+    4  sudo nmcli con mod enp0s1 ipv4.dns 8.8.8.8
+    5  sudo nmcli con mod enp0s1 ipv4.method manual
+    6  sudo nmcli con down enp0s1
+    7  sudo dnf install -y nginx
+    8  nmcli con show
+    9  sudo nmcli con mod enp0s1 ipv4.gateway 192.168.1.1
+   10  sudo nmcli con mod enp0s1 ipv4.addresses 192.168.1.100/24
+   11  sudo nmcli con mod enp0s1 ipv4.gateway 192.168.1.1
+   12  sudo nmcli con mod enp0s1 ipv4.dns 8.8.8.8
+   13  sudo nmcli con mod enp0s1 ipv4.method manual
+   14  sudo nmcli con up enp0s1
+   15  ip a
+   16  ip route
+   17  ping -c 4 192.168.1.1 > ~/network_check.txt
+   18  ping -c 4 8.8.8.8 >> ~/network_check.txt
+   19  cat ~/network_check.txt
+   20  history > ~/project_history.txt
+# История выше - то, что осталось после <history > ~/project_history.txt>, и она не полная.
+# Почему-то стирается, сам я её не чистил. Перезаписывать за раз весь проект ради истории... ведь нет смысла?
+# В ходе работы использовались:
+dnf install -y nginx tcpdump libcap-ng-utils
+systemctl enable --now nginx
+mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+mkdir -p /data/mephi-web
+mount -a
+useradd mephi-admin
+groupadd mephi-devs
+usermod -aG mephi-devs mephi-admin
+chown -R mephi-admin:mephi-devs /data/mephi-web
+chmod 2775 /data/mephi-web
+semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+restorecon -Rv /data/mephi-web
+setcap cap_net_raw,cap_net_admin=ep /usr/sbin/tcpdump
+dnf download tcpdump --destdir=/tmp
+rpm -Uvh /tmp/tcpdump-*.rpm
